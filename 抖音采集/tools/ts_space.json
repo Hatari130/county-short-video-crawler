@@ -1,0 +1,23 @@
+{
+  "space": "douyin-crawler-1",
+  "profileId": "Profile 1",
+  "port": 9333,
+  "activeIndex": 0,
+  "pool": [
+    {
+      "name": "account-1",
+      "space": "douyin-crawler-1",
+      "profileId": "Profile 1"
+    },
+    {
+      "name": "account-2",
+      "space": "douyin-crawler-2",
+      "profileId": "Profile 2"
+    },
+    {
+      "name": "account-3",
+      "space": "douyin-crawler-3",
+      "profileId": "Profile 3"
+    }
+  ]
+}

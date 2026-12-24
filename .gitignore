@@ -1,0 +1,37 @@
+# Python / Node
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+node_modules/
+
+# 采集数据与运行日志（绝不提交大体积数据与断点日志）
+logs/
+*.log
+*.jsonl
+*.mp4
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.tif
+*.gpkg
+*.geojson
+*.zip
+*.part
+_BLOCKED.txt
+_KS_BLOCKED.txt
+_current.json
+_finishing/
+_done
+_videos_done
+_comments_done
+
+# 仅保留 county_list.csv，忽略其余 data 目录内容
+抖音采集/data/*
+!抖音采集/data/county_list.csv
+data_ks/
+
+# 系统文件
+.DS_Store
+Thumbs.db
