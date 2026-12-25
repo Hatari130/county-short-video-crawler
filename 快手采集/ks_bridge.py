@@ -89,34 +89,40 @@ def state():
     return json.loads(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/state", timeout=10).read().decode("utf-8"))
 
 
+def _post_json(path, payload_obj, timeout=180, retries=1):
+    payload = json.dumps(payload_obj).encode("utf-8")
+    last = None
+    for attempt in range(retries + 1):
+        if not is_up() and not up():
+            raise RuntimeError("快手桥未启动")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{PORT}{path}",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            d = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
+            if "error" in d:
+                raise RuntimeError(f"快手接口错误({path}): {d['error']}")
+            return d
+        except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as e:
+            last = e
+            if attempt < retries:
+                print(f"  [快手桥] 请求 {path} 断连 ({e})，自动重启快手桥重试...", flush=True)
+                down()
+                time.sleep(2)
+                up()
+                continue
+            raise
+    raise RuntimeError(f"快手请求失败: {last}")
+
+
 def ks_search(keyword, max_items=100, rounds=10, timeout=240):
-    if not is_up() and not up():
-        raise RuntimeError("快手桥未启动")
-    payload = json.dumps({"keyword": keyword, "max": max_items, "rounds": rounds}).encode("utf-8")
-    req = urllib.request.Request(
-        f"http://127.0.0.1:{PORT}/ks-search",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-    )
-    d = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
-    if "error" in d:
-        raise RuntimeError(f"快手搜索失败: {d['error']}")
-    return d
+    return _post_json("/ks-search", {"keyword": keyword, "max": max_items, "rounds": rounds}, timeout=timeout, retries=1)
 
 
 def ks_comments(photo_id, max_count=100, timeout=180):
-    if not is_up() and not up():
-        raise RuntimeError("快手桥未启动")
-    payload = json.dumps({"photoId": str(photo_id), "max": max_count}).encode("utf-8")
-    req = urllib.request.Request(
-        f"http://127.0.0.1:{PORT}/ks-comments",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-    )
-    d = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
-    if "error" in d:
-        raise RuntimeError(f"快手评论失败: {d['error']}")
-    return d
+    return _post_json("/ks-comments", {"photoId": str(photo_id), "max": max_count}, timeout=timeout, retries=1)
 
 
 if __name__ == "__main__":

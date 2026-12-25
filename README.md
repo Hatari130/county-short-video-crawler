@@ -35,7 +35,7 @@ county-short-video-crawler/
 └── 外部数据脚本/
     ├── _build_external_datasets.py  # 七普/4A5A/高铁 GTFS/省地缘主表构建
     ├── calc_od_distance.py          # 跨省评论 IP 关注流 OD 距离测算
-    ├── classify_poi_urban_rural.py  # GCJ-02→WGS-84 纠偏 + GUB 建成区内外叠加
+    ├── classify_poi_urban_rural.py  # 抖音 WGS-84 直读 + 快手 GCJ-02→WGS-84 纠偏 + GUB 2020/2025 老城/新扩/外围叠加
     └── extract_county_ntl.py        # 夜间灯光 PCNL 县域分区统计
 ```
 

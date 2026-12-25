@@ -10,8 +10,17 @@
   # 按文本清单文件跑（每行一个 省份-县名）
   python ks_batch.py --file sample_counties.txt
 """
-import argparse, json, random, sys, time
+import argparse, ctypes, json, os, random, sys, time
 from pathlib import Path
+
+
+def keep_awake():
+    if os.name != "nt":
+        return
+    try:
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
+    except Exception:
+        pass
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -67,6 +76,7 @@ def main():
 
     todo = [k for k in queue if args.force or not is_county_done(k)]
     print(f"快手批量队列：共 {len(queue)} 县，待采 {len(todo)} 县（输出目录: {DATA_KS}）", flush=True)
+    keep_awake()
 
     blocked_file = DATA_KS / "_KS_BLOCKED.txt"
     DATA_KS.mkdir(parents=True, exist_ok=True)
